@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <style>
+        body { background: #000; margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; }
+        canvas { position: absolute; top: 0; left: 0; z-index: 1; }
+        .ui-layer { z-index: 10; text-align: center; color: #FFD700; }
+        #start-btn { 
+            padding: 15px 30px; background: none; border: 2px solid #FFD700; 
+            color: #FFD700; border-radius: 50px; cursor: pointer; 
+            box-shadow: 0 0 15px #FFD700; font-size: 1rem;
+        }
+        #final-msg { margin-top: 20px; display: none; text-shadow: 0 0 10px #FFD700; padding: 0 20px; }
+        .petal { position: fixed; top: -20px; z-index: 5; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <canvas id="heartCanvas"></canvas>
+    <audio id="bg-music" loop><source src="PASTE_YOUR_LINK_HERE.mp3" type="audio/mpeg"></audio>
+
+    <div class="ui-layer">
+        <button id="start-btn">ပိတောက်ပန်းလေးတွေနဲ့အတူလှရက်တဲ့မအတွက် 🤍</button>
+        <div id="final-msg">"The world isn't always fair, but you make it worth the fight."</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('start-btn');
+        const music = document.getElementById('bg-music');
+        const msg = document.getElementById('final-msg');
+        let width, height, particles = [], angle = 0;
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 350; i++) {
+                let t = Math.random() * Math.PI * 2;
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                particles.push({ x: x * 10, y: y * 10, z: (Math.random() - 0.5) * 80 });
+            }
+        }
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.font = '10px Arial';
+            ctx.fillStyle = '#FFD700';
+            particles.forEach(p => {
+                let cosA = Math.cos(angle), sinA = Math.sin(angle);
+                let x = p.x * cosA - p.z * sinA, z = p.x * sinA + p.z * cosA;
+                let depth = 400 / (400 + z);
+                ctx.globalAlpha = depth;
+                ctx.fillText("i love you", x * depth + width / 2, p.y * depth + height / 2);
+            });
+            angle += 0.015;
+            requestAnimationFrame(draw);
+        }
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.innerHTML = '🌼'; 
+            petal.className = 'petal';
+            petal.style.left = Math.random() * window.innerWidth + 'px';
+            petal.style.fontSize = (Math.random() * 10 + 10) + 'px';
+            document.body.appendChild(petal);
+            let pos = -20;
+            const fall = setInterval(() => {
+                if (pos > window.innerHeight) { clearInterval(fall); petal.remove(); }
+                else { pos += 1.5; petal.style.top = pos + 'px'; petal.style.transform = `rotate(${pos}deg)`; }
+            }, 20);
+        }
+
+        startBtn.addEventListener('click', () => {
+            startBtn.style.display = 'none';
+            msg.style.display = 'block';
+            music.play();
+            init();
+            draw();
+            setInterval(createPetal, 400);
+        });
+    </script>
+</body>
+</html>
